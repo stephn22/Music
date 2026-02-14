@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Music.ApiService/Music.ApiService.csproj" />
   <Project Path="Music.AppHost/Music.AppHost.csproj" />
+  <Project Path="Music.Domain/Music.Domain.csproj" />
   <Project Path="Music.ServiceDefaults/Music.ServiceDefaults.csproj" />
   <Project Path="Music.Tests/Music.Tests.csproj" />
   <Project Path="Music.Web/Music.Web.csproj" />
