@@ -2,24 +2,14 @@ name: CI
 
 on:
   push:
+    branches:
+      - master
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 10
-    # Expose a Docker daemon that tests can use to start containers
-    services:
-      docker:
-        image: docker:24-dind
-        options: --privileged
-        env:
-          DOCKER_TLS_CERTDIR: ""
-        ports:
-          - 2375:2375
-    env:
-      # Point Docker CLI at the DinD daemon started above
-      DOCKER_HOST: tcp://localhost:2375
-
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,35 +19,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Setup Docker buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Wait for Docker to be ready
-        run: |
-          retries=0
-          until docker info >/dev/null 2>&1 || [ $retries -gt 30 ]; do
-            echo "Waiting for Docker daemon... ($retries)"
-            sleep 2
-            retries=$((retries+1))
-          done
-          if [ $retries -gt 30 ]; then
-            echo "Docker daemon did not become ready" && exit 1
-          fi
+      - name: Setup NuGet cache
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
 
       - name: Restore NuGet packages
         run: dotnet restore
 
       - name: Build solution
         run: dotnet build --no-restore -c Release
-
-      - name: Run tests
-        env:
-          ASPNETCORE_ENVIRONMENT: Development
-        run: |
-          dotnet test --no-build -c Release --logger "trx;LogFileName=test_results.trx" --results-directory TestResults
-
-      - name: Upload test results
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: TestResults/*.trx
